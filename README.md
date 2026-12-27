@@ -42,8 +42,7 @@ install.packages("servr")   # once
 servr::httd("_site")        # serves the rendered site and opens it in the browser
 ```
 
-or `source("R/preview_site.R"); preview_site(render = TRUE)` to render and serve in one step.
-`quarto preview` also works. The published GitHub Pages site needs neither: it is already served over https.
+or `source("R/preview_site.R"); preview_site(render = TRUE)` to render and serve in one step. `quarto preview` also works. The published GitHub Pages site needs neither: it is already served over https.
 
 ## Weekly routine
 
