@@ -1,0 +1,35 @@
+# Preface {.unnumbered}
+
+These are the lecture notes and workshop materials for **Statistical Computing** (2026/27).
+Each week has three parts:
+
+- **Lecture notes** (this book): the full explanation, with code you can run in your browser.
+- **Slides**: a short summary used in the lecture, linked at the top of each chapter.
+- **Workshop**: exercises with hints and solutions.
+
+## Running the code
+
+Grey code blocks show code and its output. Blocks with a **Run Code** button are *live*:
+they run R inside your web browser (using [webR](https://docs.r-wasm.org/webr/latest/)),
+so you can edit and re-run them without installing anything. The first live block on a
+page takes a few seconds to start.
+
+### Viewing the materials on your own computer
+
+If you download the site and open a page by double-clicking it, the live blocks will not start
+(the browser shows "The OJS runtime does not work with file:// URLs"). Serve the folder instead,
+from R:
+
+```r
+install.packages("servr")
+servr::httd("path/to/_site")
+```
+
+The online version of the course needs no extra steps.
+
+For your own work, install R and RStudio (or use Posit Cloud) as described in Week 1.
+The course uses base R; the only optional extra package is `ggplot2`.
+
+## Reporting a problem
+
+Use the **Report an issue** link on any page to tell us about a typo or an error.

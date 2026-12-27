@@ -1,0 +1,62 @@
+project:
+  type: website          # a website with a book-style sidebar; renders notes AND slides
+  output-dir: _site
+  # Only these folders are rendered. Old material in inst/ is ignored.
+  render:
+    - index.qmd
+    - "lectures/*.qmd"
+    - "slides/*.qmd"
+    - "workshops/*.qmd"
+
+website:
+  title: "Statistical Computing 2026/27"
+  repo-url: https://github.com/oevkaya/StatCompLecture-2627
+  repo-branch: main
+  repo-actions: [edit, issue, source]
+  search: true
+  page-navigation: true        # previous / next links at the bottom of each page
+  sidebar:
+    style: docked
+    contents:
+      - text: "Preface"
+        href: index.qmd
+      - section: "Week 1: R basics"
+        contents:
+          - text: "Lecture notes"
+            href: lectures/week01.qmd
+          - text: "Slides"
+            href: slides/week01.qmd
+          - text: "Workshop"
+            href: workshops/week01.qmd
+      # Uncomment a week when it is released:
+      # - section: "Week 2: Optimisation"
+      #   contents:
+      #     - text: "Lecture notes"
+      #       href: lectures/week02.qmd
+      #     - text: "Slides"
+      #       href: slides/week02.qmd
+      #     - text: "Workshop"
+      #       href: workshops/week02.qmd
+  page-footer:
+    center: "Statistical Computing 2026/27 · CC BY 4.0"
+
+format:
+  live-html:
+    theme:
+      light: cosmo
+      dark: darkly
+    toc: true
+    code-copy: true
+    code-overflow: wrap
+    number-sections: true
+    number-depth: 2
+
+engine: knitr
+
+execute:
+  freeze: auto   # R output is computed locally and committed in _freeze/
+
+knitr:
+  opts_chunk:
+    comment: "#>"
+    fig.align: center
