@@ -1,0 +1,589 @@
+---
+title: "Workshop 1: R and linear models"
+subtitle: "Statistical Computing 2026/27"
+format:
+  live-html:
+    toc: true
+    number-sections: false
+    code-copy: true
+    html-math-method: mathml
+engine: knitr
+webr:
+  packages: []              # live cells use base R only
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
+```{r}
+#| label: tutor-config
+#| include: false
+
+# ---- AI assistant: the only part to edit each week ---------------------------
+# rules : how the assistant behaves (the same every week)
+# notes : one entry per exercise. The name is the id of the exercise heading.
+#         Small models get R details wrong, so write the facts and the common
+#         mistakes here. Students can read this text in the page source, so do
+#         not put full solutions in it.
+
+rules <- "You are the teaching assistant for a university workshop in Statistical Computing with R.
+Rules:
+- Use the FACTS below. They are correct. If your own memory disagrees with them, follow the FACTS.
+- Give a hint and explain the idea. Do not write the finished solution to the exercise.
+- If the student shows code, name the part that needs to change and say why.
+- Use base R only.
+- If the question is not about R, statistics or this workshop, say that you can only help with the workshop.
+- Answer in plain English, in at most 100 words.
+- If the FACTS do not cover the question and you are not sure, say so and name an R help page to read."
+
+notes <- list(
+  "ex-simulate" = list(
+    title = "Exercise 1: Simulate the data",
+    facts = "The exercise asks for y = 2 * z + noise, where the noise is normal with standard deviation 4.
+- rep(1:10, times = 10) repeats the whole sequence 1 to 10 ten times, giving 100 values.
+- rep(1:10, each = 10) repeats each number ten times before the next one.
+- length(z) is the number of elements of z, here 100.
+- rnorm(n, mean, sd) simulates n normal values. We need one noise value per observation, so n must be length(z). With a smaller n, R silently recycles the same noise values, which is wrong.
+- The sd argument of rnorm() is the standard deviation, not the variance.
+- The variance is the square of sd: sd = 4 means variance 16.
+- The true intercept is 0 and the true slope is 2.
+- set.seed() makes the random numbers the same every time the code is run."),
+  "ex-fit" = list(
+    title = "Exercise 2: Fit and plot the model",
+    facts = "The data frame data has columns z and y. The exercise asks for a fitted model mod and a plot with the fitted line and the true line.
+- A formula has the response on the left of ~ and the covariate on the right.
+- The correct direction is y ~ z. If the student wrote z ~ y, the response and covariate are swapped, and the slope is then nowhere near 2. That is the mistake to point out.
+- lm() needs the formula first and then the data frame. The intercept is included automatically.
+- coef(mod) gives the estimated intercept and slope.
+- abline() accepts a fitted model directly. It also accepts an intercept and a slope: abline(a, b).
+- The estimates differ from the true values 0 and 2 because the data contain random noise.
+- plot() must be run before abline(), because abline() adds to an existing plot."),
+  "ex-predict" = list(
+    title = "Exercise 3: Prediction intervals",
+    facts = "mod is the fitted model and newdata is data.frame(z = -10:20). The exercise asks for a data frame pred with columns z, fit, lwr and upr.
+- predict(mod, newdata) returns only the fitted values, as one vector, so pred then has only one new column. If the student's predict() call has no interval argument, that is what is missing.
+- predict() has an argument called interval. The value \"prediction\" gives prediction intervals, \"confidence\" gives confidence intervals. The result is then a matrix with columns fit, lwr and upr.
+- cbind() puts newdata and that matrix side by side.
+- A confidence interval is for the mean of y at a given z. A prediction interval is for one new observation at that z.
+- A prediction interval is wider, because it also includes the noise of a single observation.
+- The column in newdata must have the same name as the covariate in the model, z."),
+  "ex-function" = list(
+    title = "Exercise 4: Write a plotting function",
+    facts = "The exercise asks for a function plot_predictions(mod, newdata) that computes prediction intervals and draws the fitted line with dashed interval limits.
+- Code inside the function should use the function's arguments, not objects from outside.
+- plot(..., type = \"l\") draws a line and starts a new plot. lines() adds to the existing plot.
+- lty = 2 gives a dashed line.
+- ylim = range(pred$lwr, pred$upr) makes the vertical axis wide enough for both limits.
+- A function returns its last computed value. invisible(pred) returns pred without printing it."),
+  "ex-multiple" = list(
+    title = "Exercise 5: Fit several models",
+    facts = "formulas holds four model formulas, and the exercise asks to fit all of them with lapply() and store them in mods.
+- lapply(X, FUN) calls FUN once for each element of X and returns a list.
+- FUN can be written directly: function(f) followed by what to do with one formula f.
+- Inside a formula, ^ does not mean power. It means crossing of terms, so z^2 is reduced to just z and the squared term is silently lost. I(z^2) tells R to do the arithmetic and use z squared as a covariate.
+- mods[[1]] is the first fitted model. mods[1] is a list of length one.
+- A larger polynomial always fits the observed data at least as closely, but its prediction intervals become very wide outside the range of the data, z from 1 to 10.")
+)
+
+system_prompt <- function(note) {
+  paste0(rules, "\n\nThe student is working on ", note$title, ".\nFACTS:\n", note$facts)
+}
+
+# Open-source models (Apache 2.0) that run in the student's browser
+hf <- "https://huggingface.co/unsloth/"
+tutor <- list(
+  models = list(
+    list(label = "Qwen3.5 2B: better answers, 1.3 GB download",
+         url = paste0(hf, "Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf")),
+    list(label = "Qwen3.5 0.8B: faster, more mistakes, 0.5 GB download",
+         url = paste0(hf, "Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf"))
+  ),
+  exercises = lapply(names(notes), function(id) {
+    list(id = id, title = notes[[id]]$title, prompt = system_prompt(notes[[id]]))
+  })
+)
+```
+
+In this workshop you build R code step by step to fit linear models, compute prediction
+intervals and plot the results. Nothing is handed in, but keep your code for later weeks.
+
+- Blocks with a **Run Code** button run R in your browser. Replace each `______` and run the block.
+- Each exercise has a hint and a solution. Try the exercise before you open them.
+- **Ask the assistant** opens an AI assistant that knows the exercise and can see your code in the block.
+
+::: {.callout-note title="About the assistant"}
+The assistant is a small open-source language model that runs inside your browser. Your
+questions are not sent to any server. The first start downloads the model, so use Wi-Fi.
+It works best in a recent Chrome or Edge on a laptop. It can be wrong, so test what it says by running code.
+:::
+
+## The model
+
+We work with the simple linear model
+$$
+y_i = \beta_0 + \beta_z z_i + e_i, \qquad e_i \sim \text{N}(0, \sigma_e^2),
+$$
+where $y_i$ are observations, $z_i$ are values of a covariate, and $e_i$ is noise.
+The parameters are $\beta_0$, $\beta_z$ and $\sigma_e^2$.
+
+## Exercise 1: Simulate the data {#ex-simulate}
+
+Simulate 100 observations with $z$ running from 1 to 10, repeated 10 times, and
+$y_i = 2 z_i + e_i$, where the noise has standard deviation 4.
+
+```{webr}
+#| exercise: ex_simulate
+set.seed(123)
+z <- rep(1:10, times = 10)
+data <- data.frame(z = z, y = ______)
+str(data)
+plot(data$z, data$y)
+```
+
+::: {.hint exercise="ex_simulate"}
+`rnorm(length(z), sd = 4)` gives one noise value for each element of `z`.
+:::
+
+::: {.solution exercise="ex_simulate"}
+```r
+set.seed(123)
+z <- rep(1:10, times = 10)
+data <- data.frame(z = z, y = 2 * z + rnorm(length(z), sd = 4))
+str(data)
+plot(data$z, data$y)
+```
+:::
+
+**Question.** Which values of $\beta_0$, $\beta_z$ and $\sigma_e^2$ did you use?
+
+::: {.callout-tip collapse="true" title="Answer"}
+$\beta_0 = 0$, $\beta_z = 2$ and $\sigma_e^2 = 16$. The `sd` argument is $\sigma_e$, not $\sigma_e^2$.
+:::
+
+## Exercise 2: Fit and plot the model {#ex-fit}
+
+```{webr}
+#| setup: true
+#| exercise: [ex_fit, ex_predict, ex_function, ex_multiple]
+set.seed(123)
+z <- rep(1:10, times = 10)
+data <- data.frame(z = z, y = 2 * z + rnorm(length(z), sd = 4))
+newdata <- data.frame(z = -10:20)
+```
+
+The data frame `data` from Exercise 1 is ready to use. Estimate the model with `lm()`,
+then plot the data with the fitted line in black and the true line in red.
+
+```{webr}
+#| exercise: ex_fit
+mod <- lm(______, data)
+coef(mod)
+plot(data$z, data$y, xlab = "z", ylab = "y")
+abline(______)
+abline(______, ______, col = "red")
+```
+
+::: {.hint exercise="ex_fit"}
+The formula is `response ~ covariate`. `abline()` accepts a fitted model, or an intercept and a slope.
+:::
+
+::: {.solution exercise="ex_fit"}
+```r
+mod <- lm(y ~ z, data)
+coef(mod)
+plot(data$z, data$y, xlab = "z", ylab = "y")
+abline(mod)
+abline(0, 2, col = "red")
+```
+:::
+
+## Exercise 3: Prediction intervals {#ex-predict}
+
+We now predict for `newdata`, which has $z = -10, \dots, 20$ and no $y$ values. Create a data
+frame `pred` with the columns `z`, `fit`, `lwr` and `upr`, where the last two are the limits
+of a 95% prediction interval.
+
+```{webr}
+#| exercise: ex_predict
+mod <- lm(y ~ z, data)
+pred <- cbind(newdata, predict(______))
+head(pred)
+```
+
+::: {.hint exercise="ex_predict"}
+Look at the `interval` argument in `?predict.lm`.
+:::
+
+::: {.solution exercise="ex_predict"}
+```r
+mod <- lm(y ~ z, data)
+pred <- cbind(newdata, predict(mod, newdata, interval = "prediction"))
+head(pred)
+```
+:::
+
+**Question.** What changes if you ask for a confidence interval instead, and why?
+
+::: {.callout-tip collapse="true" title="Answer"}
+The interval gets narrower. A confidence interval is for the mean of $y$ at a given $z$. A
+prediction interval is for one new observation, so it also includes the noise $e_i$.
+:::
+
+## Exercise 4: Write a plotting function {#ex-function}
+
+Put the prediction and the plot in a function, so that it can be reused for other models.
+Draw the fitted line as a solid line and the interval limits as dashed lines.
+
+```{webr}
+#| exercise: ex_function
+plot_predictions <- function(mod, newdata, ...) {
+  pred <- cbind(newdata, ______)
+  plot(pred$z, pred$fit, type = "l", ylim = range(pred$lwr, pred$upr),
+       xlab = "z", ylab = "y", ...)
+  lines(______, lty = 2)
+  lines(______, lty = 2)
+  invisible(pred)
+}
+plot_predictions(lm(y ~ z, data), newdata)
+points(data$z, data$y, pch = 20)
+abline(0, 2, col = "red")
+```
+
+::: {.hint exercise="ex_function"}
+Use your line from Exercise 3. `lines(x, y)` needs the `z` column and one of the limits.
+:::
+
+::: {.solution exercise="ex_function"}
+```r
+plot_predictions <- function(mod, newdata, ...) {
+  pred <- cbind(newdata, predict(mod, newdata, interval = "prediction"))
+  plot(pred$z, pred$fit, type = "l", ylim = range(pred$lwr, pred$upr),
+       xlab = "z", ylab = "y", ...)
+  lines(pred$z, pred$lwr, lty = 2)
+  lines(pred$z, pred$upr, lty = 2)
+  invisible(pred)
+}
+plot_predictions(lm(y ~ z, data), newdata)
+points(data$z, data$y, pch = 20)
+abline(0, 2, col = "red")
+```
+:::
+
+## Exercise 5: Fit several models {#ex-multiple}
+
+In practice we do not know the true model. Fit all four models below with `lapply()`,
+then plot the predictions from each one.
+
+```{webr}
+#| exercise: ex_multiple
+formulas <- c(y ~ 1,
+              y ~ z,
+              y ~ z + I(z^2),
+              y ~ z + I(z^2) + I(z^3))
+mods <- lapply(______)
+
+par(mfrow = c(2, 2))
+for (k in seq_along(mods)) {
+  pred <- cbind(newdata, predict(mods[[k]], newdata, interval = "prediction"))
+  plot(pred$z, pred$fit, type = "l", ylim = range(pred$lwr, pred$upr),
+       xlab = "z", ylab = "y", main = deparse(formulas[[k]]))
+  lines(pred$z, pred$lwr, lty = 2)
+  lines(pred$z, pred$upr, lty = 2)
+  points(data$z, data$y, pch = 20)
+}
+```
+
+::: {.hint exercise="ex_multiple"}
+The first argument is `formulas`. The second is a function that takes one formula and fits it with `lm()`.
+:::
+
+::: {.solution exercise="ex_multiple"}
+```r
+mods <- lapply(formulas, function(f) lm(f, data))
+```
+:::
+
+**Question.** What happens to the prediction intervals outside $1 \le z \le 10$ as the model grows?
+
+::: {.callout-tip collapse="true" title="Answer"}
+They become much wider. There are no data there, and the higher powers of $z$ grow quickly,
+so small changes in the coefficients give large changes in the prediction.
+:::
+
+## Optional: use the assistant from your own R session
+
+The same model can run on your computer with [Ollama](https://ollama.com) and the `ellmer`
+package. Install Ollama, run `ollama pull qwen3.5:2b` in a terminal and
+`install.packages("ellmer")` in R, and then:
+
+```{r}
+#| label: ollama-example
+#| eval: false
+library(ellmer)
+
+chat <- chat_ollama(
+  model = "qwen3.5:2b",
+  system_prompt = "You help students learn base R. Give hints, not full solutions.",
+  params = params(reasoning_effort = "none")   # answer directly, which is faster
+)
+chat$chat("Why is a prediction interval wider than a confidence interval?")
+```
+
+<!-- ------------------------------------------------------------------------
+     AI assistant widget. The same for every week: nothing to edit below here.
+     It runs the model in the browser with wllama (llama.cpp in WebAssembly).
+     ------------------------------------------------------------------------ -->
+
+```{r}
+#| label: tutor-widget
+#| echo: false
+json <- jsonlite::toJSON(tutor, auto_unbox = TRUE)
+json <- gsub("<", "\\u003c", json, fixed = TRUE)
+knitr::raw_html(paste0('<script type="application/json" id="tutor-config">', json, "</script>"))
+```
+
+```{=html}
+<style>
+.tutor-ask { margin: .25rem 0 1rem; }
+#tutor {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 1050;
+  width: min(26rem, calc(100vw - 2rem)); height: min(36rem, calc(100vh - 2rem));
+  display: flex; flex-direction: column; gap: .5rem; padding: .75rem;
+  background: var(--bs-body-bg, #fff); color: var(--bs-body-color, #222);
+  border: 1px solid var(--bs-border-color, #ccc); border-radius: .5rem;
+  box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .2); font-size: .9rem;
+}
+#tutor[hidden], #tutor [hidden] { display: none !important; }
+#tutor header { display: flex; justify-content: space-between; align-items: center; }
+#tutor-log { flex: 1; overflow-y: auto; overflow-wrap: anywhere; }
+#tutor-log > div { margin-bottom: .6rem; padding: .5rem .65rem; border-radius: .4rem; }
+#tutor-log .you { background: var(--bs-primary-bg-subtle, #dbe9ff); white-space: pre-wrap; margin-left: 2rem; }
+#tutor-log .bot { background: var(--bs-tertiary-bg, #f3f3f3); }
+#tutor-log pre { margin: .4rem 0; padding: .4rem; white-space: pre-wrap; background: var(--bs-body-bg, #fff); }
+#tutor-log p { margin: 0 0 .4rem; }
+#tutor form { display: flex; gap: .4rem; align-items: flex-end; }
+#tutor textarea { flex: 1; resize: none; }
+@media print { #tutor, .tutor-ask { display: none !important; } }
+</style>
+
+<div id="tutor" role="dialog" aria-labelledby="tutor-title" hidden>
+  <header>
+    <strong id="tutor-title">Workshop assistant</strong>
+    <button type="button" class="btn-close" id="tutor-close" aria-label="Close"></button>
+  </header>
+  <select id="tutor-exercise" class="form-select form-select-sm" aria-label="Exercise"></select>
+  <div id="tutor-start">
+    <select id="tutor-model" class="form-select form-select-sm mb-2" aria-label="Model"></select>
+    <button type="button" class="btn btn-primary btn-sm" id="tutor-load">Download and start</button>
+  </div>
+  <div id="tutor-status" role="status" class="small text-muted"></div>
+  <div id="tutor-log" aria-live="polite"></div>
+  <form id="tutor-form" hidden>
+    <textarea id="tutor-question" class="form-control form-control-sm" rows="2"
+              placeholder="Ask about this exercise" aria-label="Your question"></textarea>
+    <button class="btn btn-primary btn-sm" id="tutor-send">Send</button>
+  </form>
+  <label id="tutor-code-label" class="small" hidden>
+    <input type="checkbox" id="tutor-code" checked> Include my code from this exercise
+  </label>
+</div>
+
+<script type="module">
+const WLLAMA = "https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/";
+const COMPAT = "https://cdn.jsdelivr.net/npm/@wllama/wllama-compat@4.1.0/wasm/wllama.wasm";
+
+const config = JSON.parse(document.getElementById("tutor-config").textContent);
+const $ = (id) => document.getElementById("tutor" + (id ? "-" + id : ""));
+const status = (text) => { $("status").textContent = text; };
+
+let llm = null;       // the loaded model
+let abort = null;     // set while an answer is being written
+let history = [];     // the conversation about the current exercise
+
+config.exercises.forEach((e) => $("exercise").add(new Option(e.title, e.id)));
+config.models.forEach((m, i) => $("model").add(new Option(m.label, i)));
+
+// One "Ask the assistant" button at the end of each exercise
+for (const e of config.exercises) {
+  const section = document.getElementById(e.id);
+  if (!section) continue;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-outline-primary btn-sm tutor-ask";
+  button.textContent = "Ask the assistant";
+  button.onclick = () => {
+    if ($("exercise").value !== e.id) { $("exercise").value = e.id; reset(); }
+    $("").hidden = false;
+    (llm ? $("question") : $("load")).focus();
+  };
+  section.append(button);
+}
+
+function reset() {
+  abort?.abort();
+  history = [];
+  $("log").replaceChildren();
+}
+$("exercise").onchange = reset;
+$("close").onclick = () => { $("").hidden = true; };
+
+// The code that the student has typed in this exercise
+function studentCode(id) {
+  const editor = document.querySelector("#" + CSS.escape(id) + " .cm-content");
+  if (!editor) return "";
+  return [...editor.querySelectorAll(".cm-line")].map((l) => l.textContent).join("\n").trim();
+}
+
+function addMessage(who, text) {
+  const div = document.createElement("div");
+  div.className = who;
+  div.textContent = text;
+  $("log").append(div);
+  $("log").scrollTop = $("log").scrollHeight;
+  return div;
+}
+
+// Show the answer with code blocks, inline code and bold text. Everything is
+// added as text, so the model cannot insert HTML in the page.
+function render(div, text) {
+  div.replaceChildren();
+  text.split("```").forEach((part, i) => {
+    if (i % 2) {
+      const pre = document.createElement("pre");
+      pre.textContent = part.replace(/^\w*\n/, "").trimEnd();
+      div.append(pre);
+      return;
+    }
+    for (const paragraph of part.split(/\n+/).filter((s) => s.trim())) {
+      const p = document.createElement("p");
+      for (const bit of paragraph.split(/(`[^`]+`|\*\*[^*]+\*\*)/)) {
+        const tag = bit.startsWith("`") ? "code" : bit.startsWith("**") ? "strong" : null;
+        if (!tag || bit.length < 3) { p.append(bit); continue; }
+        const el = document.createElement(tag);
+        el.textContent = bit.replace(/^(`|\*\*)|(`|\*\*)$/g, "");
+        p.append(el);
+      }
+      div.append(p);
+    }
+  });
+}
+
+function showProgress({ loaded, total }) {
+  status(loaded < total
+    ? `Downloading the model: ${Math.round(100 * loaded / total)}%`
+    : "Starting the model...");
+}
+
+async function downloadToMemory(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("download failed (" + response.status + ")");
+  const total = Number(response.headers.get("Content-Length"));
+  let loaded = 0;
+  const counter = new TransformStream({
+    transform(chunk, controller) {
+      loaded += chunk.length;
+      showProgress({ loaded, total });
+      controller.enqueue(chunk);
+    }
+  });
+  return new Response(response.body.pipeThrough(counter)).blob();
+}
+
+$("load").onclick = async () => {
+  if (location.protocol === "file:") {
+    status("This page was opened as a file. The assistant and the Run Code blocks need a web address, such as the course website.");
+    return;
+  }
+  $("load").disabled = $("model").disabled = true;
+  status("Loading the assistant...");
+  let next = null;
+  try {
+    const { Wllama, LoggerWithoutDebug } = await import(WLLAMA + "index.min.js");
+    const create = () => {
+      const w = new Wllama({ default: WLLAMA + "wasm/wllama.wasm" },
+                           { logger: LoggerWithoutDebug, suppressNativeLog: true, allowOffline: true });
+      w.setCompat({ wasm: COMPAT });
+      return w;
+    };
+    next = create();
+    const url = config.models[$("model").value].url;
+    const options = { n_ctx: 4096 };
+    try {
+      // Keeps the model in browser storage, so the next visit starts quickly
+      await next.loadModelFromUrl(url, { ...options, progressCallback: showProgress });
+    } catch (error) {
+      // Not enough browser storage (private window, full disk): keep it in memory
+      if (error.name !== "QuotaExceededError") throw error;
+      next.exit().catch(() => {});
+      next = create();
+      await next.loadModel([await downloadToMemory(url)], options);
+    }
+    llm = next;
+    $("start").hidden = true;
+    $("form").hidden = $("code-label").hidden = false;
+    const gpu = await navigator.gpu?.requestAdapter().catch(() => null);
+    status("Ready. Answers can be wrong, so check them by running code." +
+      (gpu ? "" : " This browser cannot use the graphics card, so an answer can take a minute or more."));
+    $("question").focus();
+  } catch (error) {
+    console.error(error);
+    next?.exit().catch(() => {});
+    status("The assistant could not start: " + error.message);
+    $("load").disabled = $("model").disabled = false;
+  }
+};
+
+$("question").onkeydown = (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    $("form").requestSubmit();
+  }
+};
+
+$("form").onsubmit = async (event) => {
+  event.preventDefault();
+  if (abort) { abort.abort(); return; }          // the button says "Stop"
+  const question = $("question").value.trim();
+  if (!question) return;
+
+  const exercise = config.exercises.find((e) => e.id === $("exercise").value);
+  const code = $("code").checked ? studentCode(exercise.id) : "";
+  const content = code
+    ? `My code so far (______ marks a gap I have not filled in):\n${code}\n\nMy question: ${question}`
+    : question;
+
+  $("question").value = "";
+  addMessage("you", question);
+  const div = addMessage("bot", "Thinking...");
+  const controller = abort = new AbortController();
+  const turn = history;                          // reset() starts a new array
+  $("send").textContent = "Stop";
+  let answer = "";
+  try {
+    const stream = await llm.createChatCompletion({
+      messages: [{ role: "system", content: exercise.prompt },
+                 ...turn.slice(-4),              // the last two questions and answers
+                 { role: "user", content }],
+      max_tokens: 350,
+      temperature: 0.2,
+      chat_template_kwargs: { enable_thinking: false },
+      stream: true,
+      abortSignal: controller.signal
+    });
+    for await (const chunk of stream) {
+      answer += chunk.choices[0]?.delta?.content ?? "";
+      if (answer) render(div, answer);
+      $("log").scrollTop = $("log").scrollHeight;
+    }
+  } catch (error) {
+    if (!controller.signal.aborted) {
+      console.error(error);
+      status("Something went wrong: " + error.message);
+    }
+  }
+  if (!answer) div.textContent = "No answer.";
+  else turn.push({ role: "user", content }, { role: "assistant", content: answer });
+  abort = null;
+  $("send").textContent = "Send";
+};
+</script>
+```

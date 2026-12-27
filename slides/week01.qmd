@@ -1,0 +1,207 @@
+---
+title: "Statistical Computing"
+subtitle: "Week 1: R basics"
+format:
+  live-revealjs:
+    slide-number: true
+    code-line-numbers: false
+    smaller: true
+    footer: "Statistical Computing 2026/27 · Week 1 · [Lecture notes](../lectures/week01.html)"
+execute:
+  echo: true          # revealjs hides code by default; show it
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
+## Today
+
+- Course plan and how the materials work
+- R objects: types, collections, indexing
+- Functions as recipes
+- Plotting with base graphics
+- Fitting many models with `lm()` and `lapply()`
+- Why the choice of algorithm matters
+
+::: {.notes}
+Before class: present from the published site, or run `servr::httd("_site")` in R so the
+live blocks work (they do not run from a file:// address).
+
+Point students to the lecture notes: everything on these slides is explained in full there,
+with live code they can run in the browser.
+:::
+
+## Course plan
+
+1. R language and plotting
+2. Likelihood optimisation, structured programming
+3. Numerical integration, Bayesian statistics
+4. Simulation and simulation studies
+5. Scoring rules for model assessment
+6. Cross validation
+7. Bootstrap
+8. Robust numerical methods
+
+::: {.notes}
+Fill in logistics: lecture and workshop times, rooms, coursework weeks and weights.
+:::
+
+## Working habits
+
+- RStudio **projects** for each piece of work
+- Code in **script files**, run with `Ctrl+Enter`
+- One style guide, for example the tidyverse style guide
+- `?name` for help on any function
+
+## Functions are recipes
+
+```{r}
+#| eval: false
+solve_my_problem <- function(A, b) {
+  solve(A + t(A), b)
+}
+x <- solve_my_problem(matrix(rnorm(100), 10, 10), rnorm(10))
+```
+
+. . .
+
+- Write it once, reuse it with any inputs
+- Change behaviour everywhere by editing one place
+
+## Types and collections
+
+| Types | Collections |
+|---|---|
+| `integer`, `double`, `logical` | `vector`: same type, 1D |
+| `character` | `matrix`: same type, 2D |
+| `factor` | `list`: any types |
+| | `data.frame`: equal-length columns |
+
+`str(x)` shows what an object is.
+
+## Indexing: try it
+
+```{webr}
+a <- cos((0:5) * 2 * pi / 6)
+a[4:5]
+a[a < 0]
+x <- list(temperature = c(4, 7, 42), room = c("B", "3210"))
+x$room
+```
+
+::: {.notes}
+Live demo: change the condition, ask what `a[-1]` and `x[["room"]][2]` return.
+:::
+
+## Plotting with base graphics
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 3.5
+x <- seq(0, 2 * pi, length.out = 100)
+plot(x, cos(x), type = "l", xlab = "x", ylab = "value")
+lines(x, sin(x), col = "red", lty = 2)
+abline(h = 0, col = "grey")
+```
+
+`plot()`, `lines()`, `points()`, `abline()`, `curve()`; `ggplot2` is optional.
+
+## Many models, little code
+
+```{r}
+#| eval: false
+form <- c(SnowDepth ~ Temperature, SnowDepth ~ ShoeSize)
+models <- lapply(form, function(f) lm(f, data = mydata))
+lapply(models, coef)
+```
+
+- A `formula` describes the model; the intercept is included by default
+- `lapply()` / `vapply()` apply a function to every element
+
+## Algorithms matter
+
+:::: {.columns}
+::: {.column width="40%"}
+- SVD and QR of an $n \times m$ matrix both cost about $m^2 n$ operations
+- QR is consistently faster, and `lm()` uses QR
+:::
+::: {.column width="60%"}
+<!-- Figure reused from the lecture notes by its label: no duplicated code -->
+{{< embed ../lectures/week01.qmd#fig-cost >}}
+:::
+::::
+
+## Discussion
+
+- Why does QR beat SVD for least squares, if both cost $m^2 n$?
+- When would you write a function instead of a script?
+
+::: {.notes}
+Two-minute pair discussion before the hands-on part.
+:::
+
+# Hands-on {background-color="#2c3e50"}
+
+## Hands-on 1: simulate a tail probability
+
+Proportion of standard normal draws above 1.96; compare with `1 - pnorm(1.96)`.
+
+```{webr}
+#| exercise: slide_ex1
+n <- 1000
+z <- rnorm(n)
+prop <- ______
+c(simulated = prop, exact = 1 - pnorm(1.96))
+```
+
+::: {.hint exercise="slide_ex1"}
+`mean(z > 1.96)` gives the proportion of `TRUE` values.
+:::
+
+::: {.solution exercise="slide_ex1"}
+```r
+prop <- mean(z > 1.96)
+```
+:::
+
+## Hands-on 2: write a function
+
+`standardise(x)` should return a vector with mean 0 and sd 1.
+
+```{webr}
+#| exercise: slide_ex2
+standardise <- function(x) {
+  ______
+}
+y <- standardise(c(2, 4, 4, 5, 9))
+c(mean = mean(y), sd = sd(y))
+```
+
+::: {.solution exercise="slide_ex2"}
+```r
+standardise <- function(x) (x - mean(x)) / sd(x)
+```
+:::
+
+## Hands-on 3: fit and plot
+
+```{webr}
+#| exercise: slide_ex3
+#| fig-width: 6
+#| fig-height: 3
+fit <- lm(dist ~ speed, data = cars)
+coef(fit)
+plot(cars$speed, cars$dist, xlab = "Speed (mph)", ylab = "Distance (ft)")
+abline(fit, col = "red")
+```
+
+::: {.notes}
+Ask: what does the intercept mean here? Is a straight line sensible near speed 0?
+:::
+
+## This week
+
+- Read the Week 1 notes and run the **Try it** blocks
+- Workshop: R and linear models
+- Install R and RStudio, or set up Posit Cloud, before the workshop
+- Offline copy of the site? Open it with `servr::httd("_site")` so the live blocks run

@@ -1,0 +1,532 @@
+---
+title: "R basics: data types, functions and plotting"
+subtitle: "Week 1 lecture notes"
+webr:
+  packages: []        # live cells use base R only
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+{{< include ../assets/macros.qmd >}}
+
+::: {.callout-note appearance="simple"}
+**This week:** [Slides](../slides/week01.html) · Workshop (released on workshop day)
+
+Blocks with a **Run Code** button run R in your browser. Edit them and run them again.
+If you saved this page and opened the file directly, the blocks will not start: serve the folder with
+`servr::httd("path/to/_site")` in R (after `install.packages("servr")`).
+:::
+
+## Course overview
+
+The course covers the main computational tools behind modern statistics:
+
+1. The R language and plotting
+2. Likelihood optimisation and structured programming
+3. Numerical integration and Bayesian statistics
+4. Simulation and simulation studies
+5. Model and method assessment with scoring rules
+6. Cross validation
+7. Bootstrap methods
+8. Robust numerical methods for statistical computations
+
+::: {.callout-important title="To fill in for 2026/27"}
+Lecturer and tutors, lecture and workshop times and rooms, coursework weeks and weights.
+:::
+
+## Working with R and RStudio
+
+- Use a recent version of R (4.4 or later) with RStudio, or the browser version on
+  [Posit Cloud](https://posit.cloud). Downloads: <https://cran.r-project.org> and
+  <https://posit.co/download/rstudio-desktop/>.
+- Use an RStudio **project** for each piece of work (organisation).
+- Write code in a **script file** so you can rerun it (reproducibility).
+- Run code from the file with keyboard shortcuts rather than copy and paste:
+  `Ctrl+Enter` (`Cmd+Enter` on a Mac) runs the current line and moves to the next.
+- Follow a style guide, for example the [tidyverse style guide](https://style.tidyverse.org/).
+  The `styler` package adds an RStudio addin that reformats code.
+- Use `?name`, or search in the *Help* pane, to see the documentation and examples for a function.
+
+## Functions are recipes
+
+Suppose we want to solve for $\mv{x}$ in $(\mv{A} + \mv{A}\ts) \mv{x} = \mv{b}$.
+In *script style* we write each step directly:
+
+```{r}
+#| eval: false
+A <- matrix(rnorm(10 * 10), 10, 10)
+b <- rnorm(10)
+x <- solve(A + t(A), b)
+```
+
+In *structured* code we wrap the recipe in a function, so it can be reused with any inputs:
+
+```{r}
+#| eval: false
+solve_my_problem <- function(A, b) {
+  solve(A + t(A), b)
+}
+
+big_matrix <- matrix(rnorm(10 * 10), 10, 10)
+some_vector <- rnorm(10)
+
+x <- solve_my_problem(big_matrix, some_vector)
+x2 <- solve_my_problem(5, 2)
+x3 <- solve_my_problem(matrix(runif(400), 20, 20), rnorm(20))
+x4 <- solve_my_problem(A = big_matrix, b = some_vector)
+```
+
+**Try it.** Run the function on your own small problem and check the answer:
+
+```{webr}
+solve_my_problem <- function(A, b) {
+  solve(A + t(A), b)
+}
+A <- matrix(c(2, 1, 0, 3), 2, 2)
+b <- c(1, 2)
+x <- solve_my_problem(A, b)
+x
+(A + t(A)) %*% x   # should equal b
+```
+
+## Basic R maths programming
+
+A piece of R code usually
+
+1. assigns values to **variables**,
+2. transforms them with **operators** and **functions**,
+3. presents the results as text or figures.
+
+```{r}
+radius <- 4
+angle <- pi / 3
+radius * c(cos(angle), sin(angle))
+```
+
+- Assignment operator: `<-`; arithmetic operators: `/`, `*`
+- Predefined constant: `pi`
+- Predefined functions: `cos()`, `sin()`, `c()` (`c` for *combine*)
+
+Output lines are prefixed with `#>` in these notes.
+
+## Basic data types
+
+- Numeric and logical types: `integer`, `double`, `logical`
+- `character`
+- `factor`
+
+The function `str()` shows the internal structure of an object:
+
+```{r}
+str(4)
+str(2.4)
+str(TRUE)
+str("Text")
+str(factor(c("Red", "Blue")))
+```
+
+## Collections of objects
+
+- `vector`: a sequence of objects of the same type
+- `matrix`: a 2D grid of objects of the same type
+- `list`: an ordered collection of objects of the same or different types
+- `data.frame`: a collection of vectors of equal length
+
+```{r}
+str(1:5)             # sequence operator :
+str(c(TRUE, FALSE, TRUE))
+matrix(1:6, nrow = 2, ncol = 3)
+```
+
+### Indexing and vectorised operations
+
+- Vector indexing: `x[i]`; logical indexing: `x[x > 0]`
+- If `i` is itself a vector, a sub-vector is extracted
+- Basic maths functions operate on each element
+
+```{r}
+a <- cos((0:5) * 2 * pi / 6)
+a
+a[4]
+a[4:5]
+a[a < 0]
+```
+
+Matrices are indexed with `x[i, j]`:
+
+```{r}
+b <- exp(matrix(a, 3, 2))
+b
+b[2, ]                    # an entire row, as a vector
+b[2:3, 2, drop = FALSE]   # two rows of one column, kept as a matrix
+```
+
+**Try it.** Extract the elements of `a` that are greater than 0.4, then the
+positions where that happens.
+
+```{webr}
+#| exercise: ex_index
+a <- cos((0:5) * 2 * pi / 6)
+a[______]
+```
+
+::: {.hint exercise="ex_index"}
+A logical condition such as `a > 0.4` gives `TRUE`/`FALSE` for each element.
+`which()` turns that into positions.
+:::
+
+::: {.solution exercise="ex_index"}
+```r
+a <- cos((0:5) * 2 * pi / 6)
+a[a > 0.4]
+which(a > 0.4)
+```
+:::
+
+### Lists
+
+A `list` stores a collection of (usually *named*) variables of different types and sizes.
+
+```{r}
+x <- list(temperature = c(4, 7, 42, 10, 23, 25),
+          shoe_size = c(11, 7, 5, 10.5),
+          room = c("B", "3210", "5205"))
+str(x)
+```
+
+- Sub-list indexing: `x[indices]`
+- Element indexing: `x[[index]]`, `x[["name"]]`, `x$name`
+
+```{r}
+x[2:3]
+x[["room"]]
+x$temperature
+names(x)
+```
+
+### Data frames
+
+A `data.frame` stores named variables as columns; each row is one joint observation.
+
+```{r}
+x <- data.frame(Temperature = c(4, 7, 10, 23, 25),
+                Failure = c(FALSE, TRUE, TRUE, FALSE, FALSE))
+x
+str(x)
+```
+
+It can be indexed both as a matrix *and* as a list:
+
+```{r}
+x[2:3, ]
+x[, "Failure"]   # x[, "Failure", drop = FALSE] keeps a data.frame
+x$Failure
+name <- "Failure"
+x[[name]]
+```
+
+**Try it.** Add a column `TempF` with the temperature in Fahrenheit
+($F = 9C/5 + 32$), then show only the rows with a failure.
+
+```{webr}
+#| exercise: ex_df
+x <- data.frame(Temperature = c(4, 7, 10, 23, 25),
+                Failure = c(FALSE, TRUE, TRUE, FALSE, FALSE))
+x$TempF <- ______
+x[______, ]
+```
+
+::: {.hint exercise="ex_df"}
+Arithmetic on a column works element by element. A logical column can be used directly as a row index.
+:::
+
+::: {.solution exercise="ex_df"}
+```r
+x$TempF <- 9 * x$Temperature / 5 + 32
+x[x$Failure, ]
+```
+:::
+
+### Type conversion and empty objects
+
+Functions of the form `as.type()` convert between types:
+`as.vector()`, `as.data.frame()`, `as.matrix()`, `as.list()`, `unlist()`.
+
+```{r}
+x <- matrix(1:6, 2, 3)
+as.vector(x)
+a <- as.data.frame(x)
+colnames(a) <- c("A", "B", "C")
+a
+```
+
+`NULL` usually acts as *nothing*, and pre-allocating empty objects of the right size is useful:
+
+```{r}
+x <- list(1, 2, 3:4, 5)
+unlist(x[-3])   # all elements except number 3, as a vector
+x[3] <- NULL    # remove list element 3 (lists only)
+unlist(x)
+numeric(4)
+logical(2)
+```
+
+## Plotting
+
+### Base graphics
+
+Base graphics is the simplest plotting system and needs no extra packages.
+
+| Task | Code |
+|---|---|
+| Plot vectors | `plot(x)`, `plot(x, y)` |
+| Plot a curve | `curve(cos(x), left, right)` |
+| Axis limits and labels | `xlim = c(left, right)`, `ylim = ...`, `xlab = "Temperature (C)"`, `ylab = ...` |
+| Add to a plot | `points(x, y)`, `lines(x, y)`, `abline(a, b)`, `abline(h = ...)`, `abline(v = ...)` |
+| Style | `col = "red"`, `lty = 2`, `pch = 19` |
+| Helpers | `range(x)`, `seq(start, end, length.out = n)` |
+
+```{r}
+#| fig-width: 6
+#| fig-height: 4
+x <- seq(0, 2 * pi, length.out = 100)
+plot(x, cos(x), type = "l", xlab = "x", ylab = "value")
+lines(x, sin(x), col = "red", lty = 2)
+abline(h = 0, col = "grey")
+```
+
+**Try it.** Change the curves, colours or line types and run again.
+
+```{webr}
+x <- seq(0, 2 * pi, length.out = 100)
+plot(x, cos(x), type = "l", xlab = "x", ylab = "value")
+lines(x, sin(x), col = "red", lty = 2)
+abline(h = 0, col = "grey")
+```
+
+### Grammar of graphics (optional)
+
+The `ggplot2` package separates the **data** from **geoms** (plotting geometries)
+with **aesthetic mappings**. Both systems are fine for this course.
+
+```{r}
+#| eval: false
+library(ggplot2)
+df <- data.frame(x = seq(0, 2 * pi, length.out = 100))
+ggplot(df) +
+  geom_line(aes(x, cos(x))) +
+  xlab("x") + ylab("cos(x)") +
+  ggtitle("A cosine curve")
+```
+
+## Linear model formulas
+
+The basic function `lm()` estimates linear models
+
+$$
+\begin{aligned}
+y_i &= \sum_{k=0}^K z_{ik} \beta_k + e_i && \text{(elementwise)} \\
+\mv{y} &= \mv{Z} \mv{\beta} + \mv{e} && \text{(matrix form)}
+\end{aligned}
+$$
+
+A `formula` object defines the model structure. The intercept is included unless `~ -1` is used.
+
+```{r}
+form1 <- y ~ covariate              # y_i = beta_0 + covariate_i beta_1
+form2 <- SnowDepth ~ Temperature
+str(c(form1, form2))
+```
+
+### Vectorising with `lapply()`
+
+`lapply()` applies a function to each element of a list; `vapply()` does the same with a
+fixed output type.
+
+```{r}
+mydata <- data.frame(SnowDepth = c(2, 1, 0),
+                     Temperature = c(5, 10, 20),
+                     ShoeSize = c(8, 11, 8))
+form <- c(SnowDepth ~ Temperature, SnowDepth ~ ShoeSize)
+models <- lapply(form, function(f) lm(f, data = mydata))
+lapply(models, coef)
+```
+
+### Writing your own functions
+
+Functions structure code into understandable pieces, hide complexity, and remove the need
+for copy and paste. Changing a function changes the behaviour everywhere it is used.
+
+```{r}
+lm_list <- function(formulas, ...) {   # ... passes extra arguments on
+  lapply(formulas, function(f) lm(f, ...))
+}
+models <- lm_list(form, data = mydata)
+lapply(models, coef)
+```
+
+**Try it.** Write `coef_list()` that fits every formula and returns a matrix of
+coefficients, one column per model.
+
+```{webr}
+#| exercise: ex_fun
+mydata <- data.frame(SnowDepth = c(2, 1, 0),
+                     Temperature = c(5, 10, 20),
+                     ShoeSize = c(8, 11, 8))
+form <- c(SnowDepth ~ Temperature, SnowDepth ~ ShoeSize)
+
+coef_list <- function(formulas, ...) {
+  ______
+}
+coef_list(form, data = mydata)
+```
+
+::: {.hint exercise="ex_fun"}
+`vapply(formulas, function(f) coef(lm(f, ...)), numeric(2))` returns a 2-row matrix.
+:::
+
+::: {.solution exercise="ex_fun"}
+```r
+coef_list <- function(formulas, ...) {
+  vapply(formulas, function(f) coef(lm(f, ...)), numeric(2))
+}
+coef_list(form, data = mydata)
+```
+:::
+
+## Computational cost
+
+For large models, speed and memory matter: the right algorithm can mean seconds instead of weeks.
+Take an $n \times m$ matrix $\mv{X}$ with $n > m$ and compute its SVD and QR factorisations.
+Both need about $\Ordo(m^2 n)$ operations, but QR is consistently faster.
+`lm()` uses QR internally to solve least squares problems.
+
+```{r}
+#| label: fig-cost
+#| fig-cap: "Mean time for SVD and QR factorisations of an n by m matrix."
+#| fig-width: 6
+#| fig-height: 4
+time_it <- function(expr_fun, reps = 5) {
+  mean(replicate(reps, system.time(expr_fun())[["elapsed"]]))
+}
+set.seed(1)
+grid <- expand.grid(n = c(1000, 5000, 10000), m = c(10, 50, 100))
+grid$svd <- grid$qr <- NA
+for (i in seq_len(nrow(grid))) {
+  X <- matrix(rnorm(grid$n[i] * grid$m[i]), grid$n[i], grid$m[i])
+  grid$svd[i] <- time_it(function() svd(X))
+  grid$qr[i]  <- time_it(function() qr(X))
+}
+grid$work <- grid$m^2 * grid$n
+grid <- grid[order(grid$work), ]
+plot(grid$work, grid$svd, type = "b", pch = 19,
+     xlab = expression(m^2 * n), ylab = "Time (s)",
+     ylim = range(0, grid$svd, grid$qr))
+lines(grid$work, grid$qr, type = "b", pch = 17, col = "red", lty = 2)
+legend("topleft", legend = c("svd(X)", "qr(X)"),
+       col = c("black", "red"), pch = c(19, 17), lty = 1:2)
+```
+
+**Try it.** Time the two factorisations in your browser for a smaller matrix.
+Browser R is slower than desktop R, so keep $n$ modest.
+
+```{webr}
+n <- 2000
+m <- 50
+X <- matrix(rnorm(n * m), n, m)
+rbind(svd = system.time(svd(X)),
+      qr  = system.time(qr(X)))[, "elapsed"]
+```
+
+## Hands-on exercises
+
+These are the exercises we work through together in the live session. Try each one
+before opening the hint or the solution.
+
+### Exercise 1: How often is a standard normal above 1.96?
+
+Simulate `n` standard normal values and compute the proportion that are larger than 1.96.
+Compare with the exact probability `1 - pnorm(1.96)`. What happens as `n` grows?
+
+```{webr}
+#| exercise: hands_on_1
+n <- 1000
+z <- rnorm(n)
+prop <- ______
+c(simulated = prop, exact = 1 - pnorm(1.96))
+```
+
+::: {.hint exercise="hands_on_1"}
+`z > 1.96` is a logical vector, and `mean()` of a logical vector is the proportion of `TRUE` values.
+:::
+
+::: {.solution exercise="hands_on_1"}
+```r
+n <- 1000
+z <- rnorm(n)
+prop <- mean(z > 1.96)
+c(simulated = prop, exact = 1 - pnorm(1.96))
+```
+:::
+
+### Exercise 2: Write a function
+
+Write `standardise(x)` that returns $(x - \bar{x}) / s$, where $s$ is the sample
+standard deviation. Check that the result has mean 0 and standard deviation 1.
+
+```{webr}
+#| exercise: hands_on_2
+standardise <- function(x) {
+  ______
+}
+y <- standardise(c(2, 4, 4, 5, 9))
+c(mean = mean(y), sd = sd(y))
+```
+
+::: {.hint exercise="hands_on_2"}
+`mean()` and `sd()` work on the whole vector, and arithmetic is vectorised.
+:::
+
+::: {.solution exercise="hands_on_2"}
+```r
+standardise <- function(x) {
+  (x - mean(x)) / sd(x)
+}
+y <- standardise(c(2, 4, 4, 5, 9))
+c(mean = mean(y), sd = sd(y))
+```
+:::
+
+### Exercise 3: Fit and plot a linear model
+
+The built-in `cars` data has stopping distance `dist` (ft) and `speed` (mph).
+Fit `dist ~ speed`, print the coefficients and add the fitted line to a scatter plot.
+
+```{webr}
+#| exercise: hands_on_3
+fit <- lm(______, data = cars)
+coef(fit)
+plot(cars$speed, cars$dist, xlab = "Speed (mph)", ylab = "Distance (ft)")
+abline(______, col = "red")
+```
+
+::: {.hint exercise="hands_on_3"}
+`abline()` accepts a fitted `lm` object directly.
+:::
+
+::: {.solution exercise="hands_on_3"}
+```r
+fit <- lm(dist ~ speed, data = cars)
+coef(fit)
+plot(cars$speed, cars$dist, xlab = "Speed (mph)", ylab = "Distance (ft)")
+abline(fit, col = "red")
+```
+:::
+
+## Summary
+
+- Write code in scripts and functions; functions are reusable recipes.
+- Know the basic types (`numeric`, `logical`, `character`, `factor`) and collections
+  (`vector`, `matrix`, `list`, `data.frame`), and how to index each.
+- Base graphics covers everything needed in this course; `ggplot2` is optional.
+- `lm()` with formulas, and `lapply()`/`vapply()`, let you fit many models with little code.
+- Algorithm choice changes computing time; QR beats SVD for least squares.
