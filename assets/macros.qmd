@@ -1,0 +1,41 @@
+<!-- Shared LaTeX macros (converted from inst/common.tex). Include at the top of a page with
+     {{< include /assets/macros.qmd >}}  -->
+::: {.hidden}
+$$
+\newcommand{\proper}[1]{\text{#1}}
+\newcommand{\pP}{\proper{P}}
+\newcommand{\pE}{\proper{E}}
+\newcommand{\pV}{\proper{Var}}
+\newcommand{\pC}{\proper{Cov}}
+\newcommand{\pVar}{\proper{Var}}
+\newcommand{\pCov}{\proper{Cov}}
+\newcommand{\pPrec}{\proper{Prec}}
+\newcommand{\pBias}{\proper{Bias}}
+\newcommand{\pML}{\proper{ML}}
+\newcommand{\pCI}{\proper{CI}}
+\newcommand{\distrib}[1]{\text{#1}}
+\newcommand{\pN}{\distrib{N}}
+\newcommand{\pBin}{\distrib{Bin}}
+\newcommand{\pBern}{\distrib{Bernoulli}}
+\newcommand{\pPo}{\distrib{Pois}}
+\newcommand{\pExp}{\distrib{Exp}}
+\newcommand{\pGamma}{\distrib{Gamma}}
+\newcommand{\pUnif}{\distrib{Unif}}
+\newcommand{\pBeta}{\distrib{Beta}}
+\newcommand{\pSE}{\proper{SE}}
+\newcommand{\pAE}{\proper{AE}}
+\newcommand{\pMSE}{\proper{MSE}}
+\newcommand{\pCRPS}{\proper{CRPS}}
+\newcommand{\argmax}{\operatorname*{argmax}}
+\newcommand{\mv}[1]{\boldsymbol{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\II}{\mathbb{I}}
+\newcommand{\wh}[1]{\widehat{#1}}
+\newcommand{\wt}[1]{\widetilde{#1}}
+\newcommand{\ol}[1]{\overline{#1}}
+\newcommand{\md}{\,\mathrm{d}}
+\newcommand{\ts}{^{\top}}
+\newcommand{\mat}[1]{\begin{bmatrix}#1\end{bmatrix}}
+\newcommand{\Ordo}{\mathcal{O}}
+$$
+:::
