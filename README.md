@@ -1,7 +1,9 @@
-# StatsComputing-2627: Statistical Computing course site
+# StatsComputing-2627: Statistical Computing 2627 main site
 
 Lecture notes, slides and workshops, built with [Quarto](https://quarto.org) and published
-to GitHub Pages. Interactive R cells run in the reader's browser through
+to GitHub Pages. 
+
+Interactive R cells run in the reader's browser through
 [quarto-live](https://r-wasm.github.io/quarto-live) (webR).
 
 ## Layout
@@ -21,7 +23,6 @@ R/                     helper functions, including preview_site.R
 _extensions/           quarto-live extension (committed)
 _freeze/               frozen R output (committed; CI needs no R packages)
 .github/workflows/     publish.yml: renders and deploys on every push to main
-inst/                  archive, not rendered: old .Rnw decks (lectures-rnw/) and old lab package (lab-package/)
 ```
 
 ## One-time setup
