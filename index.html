@@ -353,12 +353,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
  <span class="menu-text">Slides</span></a>
   </div>
 </li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./workshops/week01.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Workshop</span></a>
-  </div>
-</li>
       </ul>
   </li>
     </ul>
@@ -378,6 +372,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#viewing-the-materials-on-your-own-computer" id="toc-viewing-the-materials-on-your-own-computer" class="nav-link" data-scroll-target="#viewing-the-materials-on-your-own-computer">Viewing the materials on your own computer</a></li>
   </ul></li>
   <li><a href="#reporting-a-problem" id="toc-reporting-a-problem" class="nav-link" data-scroll-target="#reporting-a-problem"><span class="header-section-number">0.2</span> Reporting a problem</a></li>
+  <li><a href="#acknowledgement" id="toc-acknowledgement" class="nav-link" data-scroll-target="#acknowledgement"><span class="header-section-number">0.3</span> Acknowledgement</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/oevkaya/StatsComputing-2627/edit/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/oevkaya/StatsComputing-2627/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li><li><a href="https://github.com/oevkaya/StatsComputing-2627/blob/main/index.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
@@ -391,27 +386,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="preface" class="level1 unnumbered">
 <h1 class="unnumbered">Preface</h1>
-<p>These are the lecture notes and workshop materials for <strong>Statistical Computing</strong> (2026/27). Each week has three parts:</p>
+<p>These are the lecture notes (some slides to use) and workshop materials for <strong>Statistical Computing</strong> (2026/27).</p>
+<p>Each week has three parts:</p>
 <ul>
 <li><strong>Lecture notes</strong> (this book): the full explanation, with code you can run in your browser.</li>
 <li><strong>Slides</strong>: a short summary used in the lecture, linked at the top of each chapter.</li>
 <li><strong>Workshop</strong>: exercises with hints and solutions.</li>
 </ul>
+<p>All together, they are on the same website, as a quarto formatted book. The lecture notes, related short slides and workshops are updated during the semester on a weekly basis.</p>
 <section id="running-the-code" class="level2" data-number="0.1">
 <h2 data-number="0.1" class="anchored" data-anchor-id="running-the-code"><span class="header-section-number">0.1</span> Running the code</h2>
-<p>Grey code blocks show code and its output. Blocks with a <strong>Run Code</strong> button are <em>live</em>: they run R inside your web browser (using <a href="https://docs.r-wasm.org/webr/latest/">webR</a>), so you can edit and re-run them without installing anything. The first live block on a page takes a few seconds to start.</p>
+<p>Grey code blocks show code and its output.</p>
+<p>Blocks with a <strong>Run Code</strong> button are <em>live</em>: they run R inside your web browser (using <a href="https://docs.r-wasm.org/webr/latest/">webR</a>), so you can edit and re-run them without installing anything. The purpose of these blocks is using them for hands-on part or doing some exploration while you are reading the material.</p>
+<p>The first live block on a page takes a few seconds to start.</p>
 <section id="viewing-the-materials-on-your-own-computer" class="level3">
 <h3 class="anchored" data-anchor-id="viewing-the-materials-on-your-own-computer">Viewing the materials on your own computer</h3>
 <p>If you download the site and open a page by double-clicking it, the live blocks will not start (the browser shows “The OJS runtime does not work with file:// URLs”). Serve the folder instead, from R:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"servr"</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>servr<span class="sc">::</span><span class="fu">httd</span>(<span class="st">"path/to/_site"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The online version of the course needs no extra steps.</p>
-<p>For your own work, install R and RStudio (or use Posit Cloud) as described in Week 1. The course uses base R; the only optional extra package is <code>ggplot2</code>.</p>
+<p><strong>The online version of the course needs no extra steps.</strong></p>
+<p>For your own work, install R and RStudio (or use Posit Cloud) as described in Week 1. The course uses base R mainly; for some materials or examples we can rely on specific packages such as <code>ggplot2</code> for visualization or <code>tidyverse</code> for the data science workflow exploration.</p>
 </section>
 </section>
 <section id="reporting-a-problem" class="level2" data-number="0.2">
 <h2 data-number="0.2" class="anchored" data-anchor-id="reporting-a-problem"><span class="header-section-number">0.2</span> Reporting a problem</h2>
-<p>Use the <strong>Report an issue</strong> link on any page to tell us about a typo or an error.</p>
+<p>This website will be updated regularly during the semester in limited time duration regarding the workload of that I have. So if you find any issues or typos please let me know.</p>
+<p>Use the <strong>Report an issue</strong> link on any page to tell us about a typo or an error. This is like correcting or co-creating for the material during the semester.</p>
+</section>
+<section id="acknowledgement" class="level2" data-number="0.3">
+<h2 data-number="0.3" class="anchored" data-anchor-id="acknowledgement"><span class="header-section-number">0.3</span> Acknowledgement</h2>
+<p>Thanks for the initial resources created by the Finn Lindgren. All the notes for 26-27 are created by using them as a basis and expanded for good reasons.</p>
 
 
 <script type="ojs-module-contents">
@@ -564,7 +568,7 @@ window._ojs.runtime.interpretFromScriptTags();
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/oevkaya\.github\.io\/StatsComputing-2627\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

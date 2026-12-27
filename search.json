@@ -4,88 +4,56 @@
     "href": "workshops/week01.html",
     "title": "Workshop 1: R and linear models",
     "section": "",
-    "text": "In this workshop you build R code step by step to fit linear models, compute prediction intervals and plot the results. Nothing is handed in, but keep your code for later weeks.",
-    "crumbs": [
-      "Week 1: R basics",
-      "Workshop"
-    ]
+    "text": "In this workshop you build R code step by step to fit linear models, compute prediction intervals and plot the results. Nothing is handed in, but keep your code for later weeks."
   },
   {
     "objectID": "workshops/week01.html#the-model",
     "href": "workshops/week01.html#the-model",
     "title": "Workshop 1: R and linear models",
     "section": "The model",
-    "text": "The model\nWe work with the simple linear model yi=β0+βzzi+ei,ei∼N(0,σe2),\ny_i = \\beta_0 + \\beta_z z_i + e_i, \\qquad e_i \\sim \\text{N}(0, \\sigma_e^2),\n where yiy_i are observations, ziz_i are values of a covariate, and eie_i is noise. The parameters are β0\\beta_0, βz\\beta_z and σe2\\sigma_e^2.",
-    "crumbs": [
-      "Week 1: R basics",
-      "Workshop"
-    ]
+    "text": "The model\nWe work with the simple linear model yi=β0+βzzi+ei,ei∼N(0,σe2),\ny_i = \\beta_0 + \\beta_z z_i + e_i, \\qquad e_i \\sim \\text{N}(0, \\sigma_e^2),\n where yiy_i are observations, ziz_i are values of a covariate, and eie_i is noise. The parameters are β0\\beta_0, βz\\beta_z and σe2\\sigma_e^2."
   },
   {
     "objectID": "workshops/week01.html#ex-simulate",
     "href": "workshops/week01.html#ex-simulate",
     "title": "Workshop 1: R and linear models",
     "section": "Exercise 1: Simulate the data",
-    "text": "Exercise 1: Simulate the data\nSimulate 100 observations with zz running from 1 to 10, repeated 10 times, and yi=2zi+eiy_i = 2 z_i + e_i, where the noise has standard deviation 4.\n\n\n\n\n\n\n\n\n\nrnorm(length(z), sd = 4) gives one noise value for each element of z.\n\n\nset.seed(123)\nz &lt;- rep(1:10, times = 10)\ndata &lt;- data.frame(z = z, y = 2 * z + rnorm(length(z), sd = 4))\nstr(data)\nplot(data$z, data$y)\n\nQuestion. Which values of β0\\beta_0, βz\\beta_z and σe2\\sigma_e^2 did you use?\n\n\n\n\n\n\nTipAnswer\n\n\n\n\n\nβ0=0\\beta_0 = 0, βz=2\\beta_z = 2 and σe2=16\\sigma_e^2 = 16. The sd argument is σe\\sigma_e, not σe2\\sigma_e^2.",
-    "crumbs": [
-      "Week 1: R basics",
-      "Workshop"
-    ]
+    "text": "Exercise 1: Simulate the data\nSimulate 100 observations with zz running from 1 to 10, repeated 10 times, and yi=2zi+eiy_i = 2 z_i + e_i, where the noise has standard deviation 4.\n\n\n\n\n\n\n\n\n\nrnorm(length(z), sd = 4) gives one noise value for each element of z.\n\n\nset.seed(123)\nz &lt;- rep(1:10, times = 10)\ndata &lt;- data.frame(z = z, y = 2 * z + rnorm(length(z), sd = 4))\nstr(data)\nplot(data$z, data$y)\n\nQuestion. Which values of β0\\beta_0, βz\\beta_z and σe2\\sigma_e^2 did you use?\n\n\n\n\n\n\nTipAnswer\n\n\n\n\n\nβ0=0\\beta_0 = 0, βz=2\\beta_z = 2 and σe2=16\\sigma_e^2 = 16. The sd argument is σe\\sigma_e, not σe2\\sigma_e^2."
   },
   {
     "objectID": "workshops/week01.html#ex-fit",
     "href": "workshops/week01.html#ex-fit",
     "title": "Workshop 1: R and linear models",
     "section": "Exercise 2: Fit and plot the model",
-    "text": "Exercise 2: Fit and plot the model\n\n\n\n\n\n\nThe data frame data from Exercise 1 is ready to use. Estimate the model with lm(), then plot the data with the fitted line in black and the true line in red.\n\n\n\n\n\n\n\n\n\nThe formula is response ~ covariate. abline() accepts a fitted model, or an intercept and a slope.\n\n\nmod &lt;- lm(y ~ z, data)\ncoef(mod)\nplot(data$z, data$y, xlab = \"z\", ylab = \"y\")\nabline(mod)\nabline(0, 2, col = \"red\")",
-    "crumbs": [
-      "Week 1: R basics",
-      "Workshop"
-    ]
+    "text": "Exercise 2: Fit and plot the model\n\n\n\n\n\n\nThe data frame data from Exercise 1 is ready to use. Estimate the model with lm(), then plot the data with the fitted line in black and the true line in red.\n\n\n\n\n\n\n\n\n\nThe formula is response ~ covariate. abline() accepts a fitted model, or an intercept and a slope.\n\n\nmod &lt;- lm(y ~ z, data)\ncoef(mod)\nplot(data$z, data$y, xlab = \"z\", ylab = \"y\")\nabline(mod)\nabline(0, 2, col = \"red\")"
   },
   {
     "objectID": "workshops/week01.html#ex-predict",
     "href": "workshops/week01.html#ex-predict",
     "title": "Workshop 1: R and linear models",
     "section": "Exercise 3: Prediction intervals",
-    "text": "Exercise 3: Prediction intervals\nWe now predict for newdata, which has z=−10,…,20z = -10, \\dots, 20 and no yy values. Create a data frame pred with the columns z, fit, lwr and upr, where the last two are the limits of a 95% prediction interval.\n\n\n\n\n\n\n\n\n\nLook at the interval argument in ?predict.lm.\n\n\nmod &lt;- lm(y ~ z, data)\npred &lt;- cbind(newdata, predict(mod, newdata, interval = \"prediction\"))\nhead(pred)\n\nQuestion. What changes if you ask for a confidence interval instead, and why?\n\n\n\n\n\n\nTipAnswer\n\n\n\n\n\nThe interval gets narrower. A confidence interval is for the mean of yy at a given zz. A prediction interval is for one new observation, so it also includes the noise eie_i.",
-    "crumbs": [
-      "Week 1: R basics",
-      "Workshop"
-    ]
+    "text": "Exercise 3: Prediction intervals\nWe now predict for newdata, which has z=−10,…,20z = -10, \\dots, 20 and no yy values. Create a data frame pred with the columns z, fit, lwr and upr, where the last two are the limits of a 95% prediction interval.\n\n\n\n\n\n\n\n\n\nLook at the interval argument in ?predict.lm.\n\n\nmod &lt;- lm(y ~ z, data)\npred &lt;- cbind(newdata, predict(mod, newdata, interval = \"prediction\"))\nhead(pred)\n\nQuestion. What changes if you ask for a confidence interval instead, and why?\n\n\n\n\n\n\nTipAnswer\n\n\n\n\n\nThe interval gets narrower. A confidence interval is for the mean of yy at a given zz. A prediction interval is for one new observation, so it also includes the noise eie_i."
   },
   {
     "objectID": "workshops/week01.html#ex-function",
     "href": "workshops/week01.html#ex-function",
     "title": "Workshop 1: R and linear models",
     "section": "Exercise 4: Write a plotting function",
-    "text": "Exercise 4: Write a plotting function\nPut the prediction and the plot in a function, so that it can be reused for other models. Draw the fitted line as a solid line and the interval limits as dashed lines.\n\n\n\n\n\n\n\n\n\nUse your line from Exercise 3. lines(x, y) needs the z column and one of the limits.\n\n\nplot_predictions &lt;- function(mod, newdata, ...) {\n  pred &lt;- cbind(newdata, predict(mod, newdata, interval = \"prediction\"))\n  plot(pred$z, pred$fit, type = \"l\", ylim = range(pred$lwr, pred$upr),\n       xlab = \"z\", ylab = \"y\", ...)\n  lines(pred$z, pred$lwr, lty = 2)\n  lines(pred$z, pred$upr, lty = 2)\n  invisible(pred)\n}\nplot_predictions(lm(y ~ z, data), newdata)\npoints(data$z, data$y, pch = 20)\nabline(0, 2, col = \"red\")",
-    "crumbs": [
-      "Week 1: R basics",
-      "Workshop"
-    ]
+    "text": "Exercise 4: Write a plotting function\nPut the prediction and the plot in a function, so that it can be reused for other models. Draw the fitted line as a solid line and the interval limits as dashed lines.\n\n\n\n\n\n\n\n\n\nUse your line from Exercise 3. lines(x, y) needs the z column and one of the limits.\n\n\nplot_predictions &lt;- function(mod, newdata, ...) {\n  pred &lt;- cbind(newdata, predict(mod, newdata, interval = \"prediction\"))\n  plot(pred$z, pred$fit, type = \"l\", ylim = range(pred$lwr, pred$upr),\n       xlab = \"z\", ylab = \"y\", ...)\n  lines(pred$z, pred$lwr, lty = 2)\n  lines(pred$z, pred$upr, lty = 2)\n  invisible(pred)\n}\nplot_predictions(lm(y ~ z, data), newdata)\npoints(data$z, data$y, pch = 20)\nabline(0, 2, col = \"red\")"
   },
   {
     "objectID": "workshops/week01.html#ex-multiple",
     "href": "workshops/week01.html#ex-multiple",
     "title": "Workshop 1: R and linear models",
     "section": "Exercise 5: Fit several models",
-    "text": "Exercise 5: Fit several models\nIn practice we do not know the true model. Fit all four models below with lapply(), then plot the predictions from each one.\n\n\n\n\n\n\n\n\n\nThe first argument is formulas. The second is a function that takes one formula and fits it with lm().\n\n\nmods &lt;- lapply(formulas, function(f) lm(f, data))\n\nQuestion. What happens to the prediction intervals outside 1≤z≤101 \\le z \\le 10 as the model grows?\n\n\n\n\n\n\nTipAnswer\n\n\n\n\n\nThey become much wider. There are no data there, and the higher powers of zz grow quickly, so small changes in the coefficients give large changes in the prediction.",
-    "crumbs": [
-      "Week 1: R basics",
-      "Workshop"
-    ]
+    "text": "Exercise 5: Fit several models\nIn practice we do not know the true model. Fit all four models below with lapply(), then plot the predictions from each one.\n\n\n\n\n\n\n\n\n\nThe first argument is formulas. The second is a function that takes one formula and fits it with lm().\n\n\nmods &lt;- lapply(formulas, function(f) lm(f, data))\n\nQuestion. What happens to the prediction intervals outside 1≤z≤101 \\le z \\le 10 as the model grows?\n\n\n\n\n\n\nTipAnswer\n\n\n\n\n\nThey become much wider. There are no data there, and the higher powers of zz grow quickly, so small changes in the coefficients give large changes in the prediction."
   },
   {
     "objectID": "workshops/week01.html#optional-use-the-assistant-from-your-own-r-session",
     "href": "workshops/week01.html#optional-use-the-assistant-from-your-own-r-session",
     "title": "Workshop 1: R and linear models",
     "section": "Optional: use the assistant from your own R session",
-    "text": "Optional: use the assistant from your own R session\nThe same model can run on your computer with Ollama and the ellmer package. Install Ollama, run ollama pull qwen3.5:2b in a terminal and install.packages(\"ellmer\") in R, and then:\n\nlibrary(ellmer)\n\nchat &lt;- chat_ollama(\n  model = \"qwen3.5:2b\",\n  system_prompt = \"You help students learn base R. Give hints, not full solutions.\",\n  params = params(reasoning_effort = \"none\")   # answer directly, which is faster\n)\nchat$chat(\"Why is a prediction interval wider than a confidence interval?\")\n\n\n\n\n\n\n\n\n\n\n  \n    Workshop assistant\n    \n  \n  \n  \n    \n    Download and start\n  \n  \n  \n  \n    \n    Send\n  \n  \n     Include my code from this exercise",
-    "crumbs": [
-      "Week 1: R basics",
-      "Workshop"
-    ]
+    "text": "Optional: use the assistant from your own R session\nThe same model can run on your computer with Ollama and the ellmer package. Install Ollama, run ollama pull qwen3.5:2b in a terminal and install.packages(\"ellmer\") in R, and then:\n\nlibrary(ellmer)\n\nchat &lt;- chat_ollama(\n  model = \"qwen3.5:2b\",\n  system_prompt = \"You help students learn base R. Give hints, not full solutions.\",\n  params = params(reasoning_effort = \"none\")   # answer directly, which is faster\n)\nchat$chat(\"Why is a prediction interval wider than a confidence interval?\")\n\n\n\n\n\n\n\n\n\n\n  \n    Workshop assistant\n    \n  \n  \n  \n    \n    Download and start\n  \n  \n  \n  \n    \n    Send\n  \n  \n     Include my code from this exercise"
   },
   {
     "objectID": "lectures/week01.html",
@@ -158,7 +126,7 @@
     "href": "lectures/week01.html#collections-of-objects",
     "title": "R basics: data types, functions and plotting",
     "section": "6 Collections of objects",
-    "text": "6 Collections of objects\n\nvector: a sequence of objects of the same type\nmatrix: a 2D grid of objects of the same type\nlist: an ordered collection of objects of the same or different types\ndata.frame: a collection of vectors of equal length\n\n\nstr(1:5)             # sequence operator :\n\n#&gt;  int [1:5] 1 2 3 4 5\n\nstr(c(TRUE, FALSE, TRUE))\n\n#&gt;  logi [1:3] TRUE FALSE TRUE\n\nmatrix(1:6, nrow = 2, ncol = 3)\n\n#&gt;      [,1] [,2] [,3]\n#&gt; [1,]    1    3    5\n#&gt; [2,]    2    4    6\n\n\n\nIndexing and vectorised operations\n\nVector indexing: x[i]; logical indexing: x[x &gt; 0]\nIf i is itself a vector, a sub-vector is extracted\nBasic maths functions operate on each element\n\n\na &lt;- cos((0:5) * 2 * pi / 6)\na\n\n#&gt; [1]  1.0  0.5 -0.5 -1.0 -0.5  0.5\n\na[4]\n\n#&gt; [1] -1\n\na[4:5]\n\n#&gt; [1] -1.0 -0.5\n\na[a &lt; 0]\n\n#&gt; [1] -0.5 -1.0 -0.5\n\n\nMatrices are indexed with x[i, j]:\n\nb &lt;- exp(matrix(a, 3, 2))\nb\n\n#&gt;           [,1]      [,2]\n#&gt; [1,] 2.7182818 0.3678794\n#&gt; [2,] 1.6487213 0.6065307\n#&gt; [3,] 0.6065307 1.6487213\n\nb[2, ]                    # an entire row, as a vector\n\n#&gt; [1] 1.6487213 0.6065307\n\nb[2:3, 2, drop = FALSE]   # two rows of one column, kept as a matrix\n\n#&gt;           [,1]\n#&gt; [1,] 0.6065307\n#&gt; [2,] 1.6487213\n\n\nTry it. Extract the elements of a that are greater than 0.4, then the positions where that happens.\n\n\n\n\n\n\n\n\n\nA logical condition such as a &gt; 0.4 gives TRUE/FALSE for each element. which() turns that into positions.\n\n\na &lt;- cos((0:5) * 2 * pi / 6)\na[a &gt; 0.4]\nwhich(a &gt; 0.4)\n\n\n\nLists\nA list stores a collection of (usually named) variables of different types and sizes.\n\nx &lt;- list(temperature = c(4, 7, 42, 10, 23, 25),\n          shoe_size = c(11, 7, 5, 10.5),\n          room = c(\"B\", \"3210\", \"5205\"))\nstr(x)\n\n#&gt; List of 3\n#&gt;  $ temperature: num [1:6] 4 7 42 10 23 25\n#&gt;  $ shoe_size  : num [1:4] 11 7 5 10.5\n#&gt;  $ room       : chr [1:3] \"B\" \"3210\" \"5205\"\n\n\n\nSub-list indexing: x[indices]\nElement indexing: x[[index]], x[[\"name\"]], x$name\n\n\nx[2:3]\n\n#&gt; $shoe_size\n#&gt; [1] 11.0  7.0  5.0 10.5\n#&gt; \n#&gt; $room\n#&gt; [1] \"B\"    \"3210\" \"5205\"\n\nx[[\"room\"]]\n\n#&gt; [1] \"B\"    \"3210\" \"5205\"\n\nx$temperature\n\n#&gt; [1]  4  7 42 10 23 25\n\nnames(x)\n\n#&gt; [1] \"temperature\" \"shoe_size\"   \"room\"\n\n\n\n\nData frames\nA data.frame stores named variables as columns; each row is one joint observation.\n\nx &lt;- data.frame(Temperature = c(4, 7, 10, 23, 25),\n                Failure = c(FALSE, TRUE, TRUE, FALSE, FALSE))\nx\n\n#&gt;   Temperature Failure\n#&gt; 1           4   FALSE\n#&gt; 2           7    TRUE\n#&gt; 3          10    TRUE\n#&gt; 4          23   FALSE\n#&gt; 5          25   FALSE\n\nstr(x)\n\n#&gt; 'data.frame':    5 obs. of  2 variables:\n#&gt;  $ Temperature: num  4 7 10 23 25\n#&gt;  $ Failure    : logi  FALSE TRUE TRUE FALSE FALSE\n\n\nIt can be indexed both as a matrix and as a list:\n\nx[2:3, ]\n\n#&gt;   Temperature Failure\n#&gt; 2           7    TRUE\n#&gt; 3          10    TRUE\n\nx[, \"Failure\"]   # x[, \"Failure\", drop = FALSE] keeps a data.frame\n\n#&gt; [1] FALSE  TRUE  TRUE FALSE FALSE\n\nx$Failure\n\n#&gt; [1] FALSE  TRUE  TRUE FALSE FALSE\n\nname &lt;- \"Failure\"\nx[[name]]\n\n#&gt; [1] FALSE  TRUE  TRUE FALSE FALSE\n\n\nTry it. Add a column TempF with the temperature in Fahrenheit (\\(F = 9C/5 + 32\\)), then show only the rows with a failure.\n\n\n\n\n\n\n\n\n\nArithmetic on a column works element by element. A logical column can be used directly as a row index.\n\n\nx$TempF &lt;- 9 * x$Temperature / 5 + 32\nx[x$Failure, ]\n\n\n\nType conversion and empty objects\nFunctions of the form as.type() convert between types: as.vector(), as.data.frame(), as.matrix(), as.list(), unlist().\n\nx &lt;- matrix(1:6, 2, 3)\nas.vector(x)\n\n#&gt; [1] 1 2 3 4 5 6\n\na &lt;- as.data.frame(x)\ncolnames(a) &lt;- c(\"A\", \"B\", \"C\")\na\n\n#&gt;   A B C\n#&gt; 1 1 3 5\n#&gt; 2 2 4 6\n\n\nNULL usually acts as nothing, and pre-allocating empty objects of the right size is useful:\n\nx &lt;- list(1, 2, 3:4, 5)\nunlist(x[-3])   # all elements except number 3, as a vector\n\n#&gt; [1] 1 2 5\n\nx[3] &lt;- NULL    # remove list element 3 (lists only)\nunlist(x)\n\n#&gt; [1] 1 2 5\n\nnumeric(4)\n\n#&gt; [1] 0 0 0 0\n\nlogical(2)\n\n#&gt; [1] FALSE FALSE",
+    "text": "6 Collections of objects\n\nvector: a sequence of objects of the same type\nmatrix: a 2D grid of objects of the same type\nlist: an ordered collection of objects of the same or different types\ndata.frame: a collection of vectors of equal length\n\n\nstr(1:5)             # sequence operator :\n\n#&gt;  int [1:5] 1 2 3 4 5\n\nstr(c(TRUE, FALSE, TRUE))\n\n#&gt;  logi [1:3] TRUE FALSE TRUE\n\nmatrix(1:6, nrow = 2, ncol = 3)\n\n#&gt;      [,1] [,2] [,3]\n#&gt; [1,]    1    3    5\n#&gt; [2,]    2    4    6\n\n\n\nIndexing and vectorised operations\n\nVector indexing: x[i]; logical indexing: x[x &gt; 0]\nIf i is itself a vector, a sub-vector is extracted\nBasic maths functions operate on each element\n\n\na &lt;- cos((0:5) * 2 * pi / 6)\na\n\n#&gt; [1]  1.0  0.5 -0.5 -1.0 -0.5  0.5\n\na[4]\n\n#&gt; [1] -1\n\na[4:5]\n\n#&gt; [1] -1.0 -0.5\n\na[a &lt; 0]\n\n#&gt; [1] -0.5 -1.0 -0.5\n\n\nMatrices are indexed with x[i, j]:\n\nb &lt;- exp(matrix(a, 3, 2))\nb\n\n#&gt;           [,1]      [,2]\n#&gt; [1,] 2.7182818 0.3678794\n#&gt; [2,] 1.6487213 0.6065307\n#&gt; [3,] 0.6065307 1.6487213\n\nb[2, ]                    # an entire row, as a vector\n\n#&gt; [1] 1.6487213 0.6065307\n\nb[2:3, 2, drop = FALSE]   # two rows of one column, kept as a matrix\n\n#&gt;           [,1]\n#&gt; [1,] 0.6065307\n#&gt; [2,] 1.6487213\n\n\nTry it. Extract the elements of a that are greater than 0.4, then the positions where that happens.\n\n\n\n\n\n\n\n\n\nA logical condition such as a &gt; 0.4 gives TRUE/FALSE for each element. which() turns that into positions.\n\n\na &lt;- cos((0:5) * 2 * pi / 6) # Definition of a\na[a &gt; 0.4] # extract the rows satisfying the condition \nwhich(a &gt; 0.4) # how the `which()` is applied \n\n\n\nLists\nA list stores a collection of (usually named) variables of different types and sizes.\n\nx &lt;- list(temperature = c(4, 7, 42, 10, 23, 25),\n          shoe_size = c(11, 7, 5, 10.5),\n          room = c(\"B\", \"3210\", \"5205\"))\nstr(x)\n\n#&gt; List of 3\n#&gt;  $ temperature: num [1:6] 4 7 42 10 23 25\n#&gt;  $ shoe_size  : num [1:4] 11 7 5 10.5\n#&gt;  $ room       : chr [1:3] \"B\" \"3210\" \"5205\"\n\n\n\nSub-list indexing: x[indices]\nElement indexing: x[[index]], x[[\"name\"]], x$name\n\n\nx[2:3]\n\n#&gt; $shoe_size\n#&gt; [1] 11.0  7.0  5.0 10.5\n#&gt; \n#&gt; $room\n#&gt; [1] \"B\"    \"3210\" \"5205\"\n\nx[[\"room\"]]\n\n#&gt; [1] \"B\"    \"3210\" \"5205\"\n\nx$temperature\n\n#&gt; [1]  4  7 42 10 23 25\n\nnames(x)\n\n#&gt; [1] \"temperature\" \"shoe_size\"   \"room\"\n\n\n\n\nData frames\nA data.frame stores named variables as columns; each row is one joint observation.\n\nx &lt;- data.frame(Temperature = c(4, 7, 10, 23, 25),\n                Failure = c(FALSE, TRUE, TRUE, FALSE, FALSE))\nx\n\n#&gt;   Temperature Failure\n#&gt; 1           4   FALSE\n#&gt; 2           7    TRUE\n#&gt; 3          10    TRUE\n#&gt; 4          23   FALSE\n#&gt; 5          25   FALSE\n\nstr(x)\n\n#&gt; 'data.frame':    5 obs. of  2 variables:\n#&gt;  $ Temperature: num  4 7 10 23 25\n#&gt;  $ Failure    : logi  FALSE TRUE TRUE FALSE FALSE\n\n\nIt can be indexed both as a matrix and as a list:\n\nx[2:3, ]\n\n#&gt;   Temperature Failure\n#&gt; 2           7    TRUE\n#&gt; 3          10    TRUE\n\nx[, \"Failure\"]   # x[, \"Failure\", drop = FALSE] keeps a data.frame\n\n#&gt; [1] FALSE  TRUE  TRUE FALSE FALSE\n\nx$Failure\n\n#&gt; [1] FALSE  TRUE  TRUE FALSE FALSE\n\nname &lt;- \"Failure\"\nx[[name]]\n\n#&gt; [1] FALSE  TRUE  TRUE FALSE FALSE\n\n\nTry it. Add a column TempF with the temperature in Fahrenheit (\\(F = 9C/5 + 32\\)), then show only the rows with a failure.\n\n\n\n\n\n\n\n\n\nArithmetic on a column works element by element. A logical column can be used directly as a row index.\n\n\nx$TempF &lt;- 9 * x$Temperature / 5 + 32\nx[x$Failure, ]\n\n\n\nType conversion and empty objects\nFunctions of the form as.type() convert between types: as.vector(), as.data.frame(), as.matrix(), as.list(), unlist().\n\nx &lt;- matrix(1:6, 2, 3)\nas.vector(x)\n\n#&gt; [1] 1 2 3 4 5 6\n\na &lt;- as.data.frame(x)\ncolnames(a) &lt;- c(\"A\", \"B\", \"C\")\na\n\n#&gt;   A B C\n#&gt; 1 1 3 5\n#&gt; 2 2 4 6\n\n\nNULL usually acts as nothing, and pre-allocating empty objects of the right size is useful:\n\nx &lt;- list(1, 2, 3:4, 5)\nunlist(x[-3])   # all elements except number 3, as a vector\n\n#&gt; [1] 1 2 5\n\nx[3] &lt;- NULL    # remove list element 3 (lists only)\nunlist(x)\n\n#&gt; [1] 1 2 5\n\nnumeric(4)\n\n#&gt; [1] 0 0 0 0\n\nlogical(2)\n\n#&gt; [1] FALSE FALSE",
     "crumbs": [
       "Week 1: R basics",
       "Lecture notes"
@@ -169,7 +137,7 @@
     "href": "lectures/week01.html#plotting",
     "title": "R basics: data types, functions and plotting",
     "section": "7 Plotting",
-    "text": "7 Plotting\n\nBase graphics\nBase graphics is the simplest plotting system and needs no extra packages.\n\n\n\n\n\n\n\nTask\nCode\n\n\n\n\nPlot vectors\nplot(x), plot(x, y)\n\n\nPlot a curve\ncurve(cos(x), left, right)\n\n\nAxis limits and labels\nxlim = c(left, right), ylim = ..., xlab = \"Temperature (C)\", ylab = ...\n\n\nAdd to a plot\npoints(x, y), lines(x, y), abline(a, b), abline(h = ...), abline(v = ...)\n\n\nStyle\ncol = \"red\", lty = 2, pch = 19\n\n\nHelpers\nrange(x), seq(start, end, length.out = n)\n\n\n\n\nx &lt;- seq(0, 2 * pi, length.out = 100)\nplot(x, cos(x), type = \"l\", xlab = \"x\", ylab = \"value\")\nlines(x, sin(x), col = \"red\", lty = 2)\nabline(h = 0, col = \"grey\")\n\n\n\n\n\n\n\n\nTry it. Change the curves, colours or line types and run again.\n\n\n\n\n\n\n\n\n\n\nGrammar of graphics (optional)\nThe ggplot2 package separates the data from geoms (plotting geometries) with aesthetic mappings. Both systems are fine for this course.\n\nlibrary(ggplot2)\ndf &lt;- data.frame(x = seq(0, 2 * pi, length.out = 100))\nggplot(df) +\n  geom_line(aes(x, cos(x))) +\n  xlab(\"x\") + ylab(\"cos(x)\") +\n  ggtitle(\"A cosine curve\")",
+    "text": "7 Plotting\n\nBase graphics\nBase graphics is the simplest plotting system and needs no extra packages.\n\n\n\n\n\n\n\nTask\nCode\n\n\n\n\nPlot vectors\nplot(x), plot(x, y)\n\n\nPlot a curve\ncurve(cos(x), left, right)\n\n\nAxis limits and labels\nxlim = c(left, right), ylim = ..., xlab = \"Temperature (C)\", ylab = ...\n\n\nAdd to a plot\npoints(x, y), lines(x, y), abline(a, b), abline(h = ...), abline(v = ...)\n\n\nStyle\ncol = \"red\", lty = 2, pch = 19\n\n\nHelpers\nrange(x), seq(start, end, length.out = n)\n\n\n\n\nx &lt;- seq(0, 2 * pi, length.out = 100)\nplot(x, cos(x), type = \"l\", xlab = \"x\", ylab = \"value\")\nlines(x, sin(x), col = \"red\", lty = 2)\nabline(h = 0, col = \"grey\")\n\n\n\n\n\n\n\n\nTry it. Change the curves, colours or line types and run again.\n\n\n\n\n\n\n\n\n\nSee the documentation of individual functions if you are not sure\n\n\n\nGrammar of graphics (optional)\nThe ggplot2 package separates the data from geoms (plotting geometries) with aesthetic mappings. Both systems are fine for this course.\n\nlibrary(ggplot2)\ndf &lt;- data.frame(x = seq(0, 2 * pi, length.out = 100))\nggplot(df) +\n  geom_line(aes(x, cos(x))) +\n  xlab(\"x\") + ylab(\"cos(x)\") +\n  ggtitle(\"A cosine curve\")",
     "crumbs": [
       "Week 1: R basics",
       "Lecture notes"
@@ -224,7 +192,7 @@
     "href": "index.html",
     "title": "Preface",
     "section": "",
-    "text": "These are the lecture notes and workshop materials for Statistical Computing (2026/27). Each week has three parts:\n\nLecture notes (this book): the full explanation, with code you can run in your browser.\nSlides: a short summary used in the lecture, linked at the top of each chapter.\nWorkshop: exercises with hints and solutions.\n\n\n\nGrey code blocks show code and its output. Blocks with a Run Code button are live: they run R inside your web browser (using webR), so you can edit and re-run them without installing anything. The first live block on a page takes a few seconds to start.\n\n\nIf you download the site and open a page by double-clicking it, the live blocks will not start (the browser shows “The OJS runtime does not work with file:// URLs”). Serve the folder instead, from R:\ninstall.packages(\"servr\")\nservr::httd(\"path/to/_site\")\nThe online version of the course needs no extra steps.\nFor your own work, install R and RStudio (or use Posit Cloud) as described in Week 1. The course uses base R; the only optional extra package is ggplot2.\n\n\n\n\nUse the Report an issue link on any page to tell us about a typo or an error.",
+    "text": "These are the lecture notes (some slides to use) and workshop materials for Statistical Computing (2026/27).\nEach week has three parts:\n\nLecture notes (this book): the full explanation, with code you can run in your browser.\nSlides: a short summary used in the lecture, linked at the top of each chapter.\nWorkshop: exercises with hints and solutions.\n\nAll together, they are on the same website, as a quarto formatted book. The lecture notes, related short slides and workshops are updated during the semester on a weekly basis.\n\n\nGrey code blocks show code and its output.\nBlocks with a Run Code button are live: they run R inside your web browser (using webR), so you can edit and re-run them without installing anything. The purpose of these blocks is using them for hands-on part or doing some exploration while you are reading the material.\nThe first live block on a page takes a few seconds to start.\n\n\nIf you download the site and open a page by double-clicking it, the live blocks will not start (the browser shows “The OJS runtime does not work with file:// URLs”). Serve the folder instead, from R:\ninstall.packages(\"servr\")\nservr::httd(\"path/to/_site\")\nThe online version of the course needs no extra steps.\nFor your own work, install R and RStudio (or use Posit Cloud) as described in Week 1. The course uses base R mainly; for some materials or examples we can rely on specific packages such as ggplot2 for visualization or tidyverse for the data science workflow exploration.\n\n\n\n\nThis website will be updated regularly during the semester in limited time duration regarding the workload of that I have. So if you find any issues or typos please let me know.\nUse the Report an issue link on any page to tell us about a typo or an error. This is like correcting or co-creating for the material during the semester.\n\n\n\nThanks for the initial resources created by the Finn Lindgren. All the notes for 26-27 are created by using them as a basis and expanded for good reasons.",
     "crumbs": [
       "Preface"
     ]
@@ -234,7 +202,7 @@
     "href": "index.html#running-the-code",
     "title": "Preface",
     "section": "",
-    "text": "Grey code blocks show code and its output. Blocks with a Run Code button are live: they run R inside your web browser (using webR), so you can edit and re-run them without installing anything. The first live block on a page takes a few seconds to start.\n\n\nIf you download the site and open a page by double-clicking it, the live blocks will not start (the browser shows “The OJS runtime does not work with file:// URLs”). Serve the folder instead, from R:\ninstall.packages(\"servr\")\nservr::httd(\"path/to/_site\")\nThe online version of the course needs no extra steps.\nFor your own work, install R and RStudio (or use Posit Cloud) as described in Week 1. The course uses base R; the only optional extra package is ggplot2.",
+    "text": "Grey code blocks show code and its output.\nBlocks with a Run Code button are live: they run R inside your web browser (using webR), so you can edit and re-run them without installing anything. The purpose of these blocks is using them for hands-on part or doing some exploration while you are reading the material.\nThe first live block on a page takes a few seconds to start.\n\n\nIf you download the site and open a page by double-clicking it, the live blocks will not start (the browser shows “The OJS runtime does not work with file:// URLs”). Serve the folder instead, from R:\ninstall.packages(\"servr\")\nservr::httd(\"path/to/_site\")\nThe online version of the course needs no extra steps.\nFor your own work, install R and RStudio (or use Posit Cloud) as described in Week 1. The course uses base R mainly; for some materials or examples we can rely on specific packages such as ggplot2 for visualization or tidyverse for the data science workflow exploration.",
     "crumbs": [
       "Preface"
     ]
@@ -244,7 +212,17 @@
     "href": "index.html#reporting-a-problem",
     "title": "Preface",
     "section": "",
-    "text": "Use the Report an issue link on any page to tell us about a typo or an error.",
+    "text": "This website will be updated regularly during the semester in limited time duration regarding the workload of that I have. So if you find any issues or typos please let me know.\nUse the Report an issue link on any page to tell us about a typo or an error. This is like correcting or co-creating for the material during the semester.",
+    "crumbs": [
+      "Preface"
+    ]
+  },
+  {
+    "objectID": "index.html#acknowledgement",
+    "href": "index.html#acknowledgement",
+    "title": "Preface",
+    "section": "",
+    "text": "Thanks for the initial resources created by the Finn Lindgren. All the notes for 26-27 are created by using them as a basis and expanded for good reasons.",
     "crumbs": [
       "Preface"
     ]
