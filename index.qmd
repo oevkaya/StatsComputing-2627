@@ -1,18 +1,25 @@
 # Preface {.unnumbered}
 
-These are the lecture notes and workshop materials for **Statistical Computing** (2026/27).
+These are the lecture notes (some slides to use) and workshop materials for **Statistical Computing** (2026/27).
+
+
 Each week has three parts:
 
 - **Lecture notes** (this book): the full explanation, with code you can run in your browser.
 - **Slides**: a short summary used in the lecture, linked at the top of each chapter.
 - **Workshop**: exercises with hints and solutions.
 
+All together, they are on the same website, as a quarto formatted book. The lecture notes, related short slides and workshops are updated during the semester on a weekly basis. 
+
 ## Running the code
 
-Grey code blocks show code and its output. Blocks with a **Run Code** button are *live*:
+Grey code blocks show code and its output. 
+
+Blocks with a **Run Code** button are *live*:
 they run R inside your web browser (using [webR](https://docs.r-wasm.org/webr/latest/)),
-so you can edit and re-run them without installing anything. The first live block on a
-page takes a few seconds to start.
+so you can edit and re-run them without installing anything. The purpose of these blocks is using them for hands-on part or doing some exploration while you are reading the material. 
+
+The first live block on a page takes a few seconds to start.
 
 ### Viewing the materials on your own computer
 
@@ -25,11 +32,17 @@ install.packages("servr")
 servr::httd("path/to/_site")
 ```
 
-The online version of the course needs no extra steps.
+**The online version of the course needs no extra steps.**
 
 For your own work, install R and RStudio (or use Posit Cloud) as described in Week 1.
-The course uses base R; the only optional extra package is `ggplot2`.
+The course uses base R mainly; for some materials or examples we can rely on specific packages such as `ggplot2` for visualization or `tidyverse` for the data science workflow exploration.
 
 ## Reporting a problem
 
-Use the **Report an issue** link on any page to tell us about a typo or an error.
+This website will be updated regularly during the semester in limited time duration regarding the workload of that I have. So if you find any issues or typos please let me know. 
+
+Use the **Report an issue** link on any page to tell us about a typo or an error. This is like correcting or co-creating for the material during the semester. 
+
+## Acknowledgement
+
+Thanks for the initial resources created by the Finn L. 

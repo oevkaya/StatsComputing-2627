@@ -180,9 +180,9 @@ A logical condition such as `a > 0.4` gives `TRUE`/`FALSE` for each element.
 
 ::: {.solution exercise="ex_index"}
 ```r
-a <- cos((0:5) * 2 * pi / 6)
-a[a > 0.4]
-which(a > 0.4)
+a <- cos((0:5) * 2 * pi / 6) # Definition of a
+a[a > 0.4] # extract the rows satisfying the condition 
+which(a > 0.4) # how the `which()` is applied 
 ```
 :::
 
@@ -301,11 +301,16 @@ abline(h = 0, col = "grey")
 **Try it.** Change the curves, colours or line types and run again.
 
 ```{webr}
+#| exercise: ex_plot
 x <- seq(0, 2 * pi, length.out = 100)
 plot(x, cos(x), type = "l", xlab = "x", ylab = "value")
 lines(x, sin(x), col = "red", lty = 2)
 abline(h = 0, col = "grey")
 ```
+
+::: {.hint exercise="ex_plot"}
+See the documentation of individual functions if you are not sure
+:::
 
 ### Grammar of graphics (optional)
 
