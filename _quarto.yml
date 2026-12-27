@@ -10,7 +10,7 @@ project:
 
 website:
   title: "Statistical Computing 2026/27"
-  repo-url: https://github.com/oevkaya/StatCompLecture-2627
+  repo-url: repo-url: https://github.com/oevkaya/StatsComputing-2627
   repo-branch: main
   repo-actions: [edit, issue, source]
   search: true
