@@ -26,8 +26,8 @@ website:
             href: lectures/week01.qmd
           - text: "Slides"
             href: slides/week01.qmd
-          - text: "Workshop"
-            href: workshops/week01.qmd
+      #    - text: "Workshop"
+      #      href: workshops/week01.qmd
       # Uncomment a week when it is released:
       # - section: "Week 2: Optimisation"
       #   contents:

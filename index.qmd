@@ -45,4 +45,4 @@ Use the **Report an issue** link on any page to tell us about a typo or an error
 
 ## Acknowledgement
 
-Thanks for the initial resources created by the Finn L. 
+Thanks for the initial resources created by the Finn Lindgren. All the notes for 26-27 are created by using them as a basis and expanded for good reasons. 
