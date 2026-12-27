@@ -30,6 +30,17 @@ Point students to the lecture notes: everything on these slides is explained in 
 with live code they can run in the browser.
 :::
 
+## Course details
+
+::: {.callout-note title="Course details 2026/27"}
+**Lecturer:** Ozan Evkaya. 
+
+**Lectures:** [Tuesday, 16.00, JCMB Lecture Theatre A].
+
+**Workshop:** [Wednesday, 09.00, JCMB 3217 / JCMB 1206c - Teaching Studio].
+
+:::
+
 ## Course plan
 
 1. R language and plotting

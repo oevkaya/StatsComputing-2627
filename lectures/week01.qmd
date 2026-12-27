@@ -30,7 +30,11 @@ The course covers the main computational tools behind modern statistics:
 8. Robust numerical methods for statistical computations
 
 ::: {.callout-important title="To fill in for 2026/27"}
-Lecturer and tutors, lecture and workshop times and rooms, coursework weeks and weights.
+**Lecturer:** Ozan Evkaya. 
+
+**Lectures:** [Tuesday, 16.00, JCMB Lecture Theatre A].
+
+**Workshop:** [Wednesday, 09.00, JCMB 3217 / JCMB 1206c - Teaching Studio].
 :::
 
 ## Working with R and RStudio
